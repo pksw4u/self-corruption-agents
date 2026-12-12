@@ -53,9 +53,11 @@ HTML_TEMPLATE = """<!DOCTYPE html>
   </style>
   <script>
     window.MathJax = {{
-      tex: {{ inlineMath: [['$', '$'], ['\\(', '\\)']],
-             displayMath: [['$$', '$$'], ['\\[', '\\]']] }},
-      svg: {{ fontCache: 'global' }}
+      tex: {{ inlineMath: [['$', '$']],
+             displayMath: [['$$', '$$']],
+             packages: {{'[+]': ['base']}} }},
+      svg: {{ fontCache: 'global' }},
+      options: {{ processHtmlClass: 'math' }}
     }};
   </script>
   <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
