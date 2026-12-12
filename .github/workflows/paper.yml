@@ -35,6 +35,7 @@ jobs:
         run: |
           mkdir -p _site
           cp site/index.html _site/index.html
+          pip install markdown -q
           python site/build_html.py --in paper/main.md --out _site/paper.html
           cp paper/main.pdf _site/self-corruption-agents.pdf
           cp paper/main.md _site/paper.md
