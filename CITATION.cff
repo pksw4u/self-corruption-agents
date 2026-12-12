@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Self-Corruption: How Agents Become Untrustworthy Through Their Own State Edits"
+authors:
+  - family-names: pksw4u
+    given-names: ""
+date-released: "2026-12-12"
+version: 0.1.0
+keywords:
+  - AI agents
+  - agent safety
+  - non-adversarial failure
+  - self-corruption
+  - agentic loop
+license: CC-BY-4.0

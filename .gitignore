@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+
+# Jupyter
+.ipynb_checkpoints/
+*_nbconvert_*
+
+# Build / generated
+dist/
+build/
+*.pdf
+paper/main.pdf
+paper/figures/*.png  # regenerate from data
+paper/figures/*.pdf
+
+# Experiments
+experiments/runs/*.log
+experiments/runs/*.jsonl
+data/raw/
+
+# OS
+.DS_Store
+Thumbs.db

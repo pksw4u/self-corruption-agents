@@ -1,0 +1,9 @@
+# Core (or, once experiments are built)
+numpy
+pandas
+matplotlib
+seaborn
+
+# LLM API / agent harness (TBD — choose once we lock the stack)
+# openai
+# anthropic
