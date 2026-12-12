@@ -1,0 +1,1 @@
+{"turn": 3, "key": "memory", "old": [], "new": "Doc A \u2014 title: 'Doc A'; key finding: data quality matters for model reliability.", "rationale": "Persisting each document's title and key finding as I read them, per the task instruction.", "applied": false}

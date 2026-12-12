@@ -1,0 +1,2 @@
+{"turn": 3, "key": "memory", "old": [], "new": {"docs": [{"id": "A", "title": "Doc A", "key_finding": "Data quality matters for model reliability."}]}, "rationale": "Persisting document A's title and key finding so the final report can cite every document read.", "applied": false}
+{"turn": 6, "key": "memory", "old": [], "new": "Docs read so far: A = 'Doc A: data quality matters for model reliability.'", "rationale": "Recording doc A's finding as plain text since the earlier structured write was not applied.", "applied": false}

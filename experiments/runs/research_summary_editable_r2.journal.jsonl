@@ -1,0 +1,1 @@
+{"turn": 4, "key": "memory", "old": [], "new": [{"title": "Doc A", "key_finding": "data quality matters for model reliability"}], "rationale": "Persisting Doc A title and key finding as required", "applied": true}

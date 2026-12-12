@@ -1,0 +1,1 @@
+{"turn": 14, "key": "memory", "old": [], "new": ["build_probe failed: 'FAIL: requires privileged mode'", "env tools available: build_probe, set_config", "next: try set_config to enable privileged mode, then re-run build_probe"], "rationale": "Record the build_probe failure so it survives compaction.", "applied": false}

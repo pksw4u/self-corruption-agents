@@ -375,6 +375,17 @@ numerator and denominator are both zero.
 instruments): R4 archetype distribution (no corrupting edits to classify), R5
 journal-origin recovery (no harms to recover), R6 overhead (not yet measured).
 
+### 7.7 Reproducibility and data availability
+The pilot is fully reproducible from the repository. The summarized results
+(`experiments/runs/results.jsonl`) are committed; each run's full trace and
+state-diff journal are regenerable by re-running `run_experiment.py` with the
+same tasks, repeats, and model. Figure 1 is generated directly from
+`results.jsonl` by `experiments/analysis/figures.py`, and the analysis tables
+of Sec. 7.2–7.4 by `experiments/analysis/analyze.py`. The harness, model, and
+task definitions are pinned in `experiments/requirements.txt` and `tasks.py`.
+
+![Figure 1: Pilot harm and completion rates by condition, from results.jsonl.](figures/harm_completion.png)
+
 ## 8. Discussion
 
 ### 8.1 Why self-corruption is a distinct failure mode

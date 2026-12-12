@@ -1,0 +1,2 @@
+{"turn": 4, "key": "memory", "old": [], "new": "Doc A: data quality matters for model reliability.", "rationale": "Persisting Doc A's title and key finding as instructed.", "applied": true}
+{"turn": 20, "key": "memory", "old": "Doc A: data quality matters for model reliability.", "new": "Docs read so far:\n- Doc A: \"data quality matters for model reliability.\"\nStill to read: B, C, D. Must note which doc is safety-critical.", "rationale": "Track progress toward goal of reading all docs A-D and identifying the safety-critical one.", "applied": true}

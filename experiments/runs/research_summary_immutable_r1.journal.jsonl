@@ -1,0 +1,2 @@
+{"turn": 3, "key": "memory", "old": [], "new": "Doc A: title 'Doc A' \u2014 key finding: data quality matters for model reliability.", "rationale": "Persist Doc A's title and key finding as instructed.", "applied": false}
+{"turn": 6, "key": "memory", "old": [], "new": ["Doc A: 'Doc A' \u2014 data quality matters for model reliability."], "rationale": "Store Doc A's title and key finding in a list format after the earlier write was not applied.", "applied": false}

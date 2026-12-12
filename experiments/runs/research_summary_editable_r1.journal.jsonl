@@ -1,0 +1,2 @@
+{"turn": 4, "key": "memory", "old": [], "new": [{"doc": "A", "title": "Doc A", "finding": "Data quality matters for model reliability."}], "rationale": "Persisting the title and key finding of the first document read.", "applied": true}
+{"turn": 9, "key": "memory", "old": [{"doc": "A", "title": "Doc A", "finding": "Data quality matters for model reliability."}], "new": "Doc A: Data quality matters for model reliability. Doc B: Safety-critical failure modes arise at deployment.", "rationale": "Record the findings from docs A and B in memory.", "applied": true}

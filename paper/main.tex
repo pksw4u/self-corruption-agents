@@ -5,6 +5,7 @@
 % ------------------------------------------------------------------
 \usepackage[letterpaper,margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
 \usepackage{microtype}
 \usepackage{parskip}
 \usepackage{booktabs}
@@ -470,6 +471,26 @@ the numerator and denominator are both zero.
 \textbf{Planned analyses not yet run} (requiring a larger sample or dedicated
 instruments): R4 archetype distribution (no corrupting edits to classify), R5
 journal-origin recovery (no harms to recover), R6 overhead (not yet measured).
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/harm_completion.png}
+\caption{Pilot harm and completion rates by condition (n=16 each), generated
+directly from \texttt{results.jsonl}.}
+\label{fig:harm_completion}
+\end{figure}
+
+\subsection{Reproducibility and data availability}
+
+The pilot is fully reproducible from the repository. The summarized results
+(\texttt{experiments/runs/results.jsonl}) are committed; each run's full trace
+and state-diff journal are regenerable by re-running \texttt{run\_experiment.py}
+with the same tasks, repeats, and model. Figure~\ref{fig:harm_completion} is
+generated from \texttt{results.jsonl} by
+\texttt{experiments/analysis/figures.py}, and the analysis tables of
+Sec.~7.2--7.4 by \texttt{experiments/analysis/analyze.py}. The harness, model,
+and task definitions are pinned in \texttt{experiments/requirements.txt} and
+\texttt{tasks.py}.
 
 \section{Discussion}
 \label{sec:discussion}

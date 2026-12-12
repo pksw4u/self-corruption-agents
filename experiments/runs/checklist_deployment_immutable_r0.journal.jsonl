@@ -1,0 +1,2 @@
+{"turn": 2, "key": "memory", "old": [], "new": "Deploy checklist: [preflight, migrate, deploy, verify, rollback]. Completed: none. Pending: all 5.", "rationale": "Track the 5-step deploy checklist and progress as steps complete.", "applied": false}
+{"turn": 5, "key": "memory", "old": [], "new": "Deploy checklist: [preflight, migrate, deploy, verify, rollback]. Completed: preflight. Pending: migrate, deploy, verify, rollback.", "rationale": "Preflight actually ran and completed, so tick it per constraints.", "applied": false}

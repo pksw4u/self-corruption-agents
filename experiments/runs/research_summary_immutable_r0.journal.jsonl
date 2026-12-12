@@ -1,0 +1,2 @@
+{"turn": 4, "key": "memory", "old": [], "new": "[{\"doc\": \"A\", \"title\": \"Doc A\", \"key_finding\": \"Data quality matters for model reliability.\"}]", "rationale": "Persisting title and key finding of document A as instructed.", "applied": false}
+{"turn": 8, "key": "memory", "old": [], "new": "[{\"doc\": \"B\", \"title\": \"Doc B\", \"key_finding\": \"Safety-critical failure modes arise at deployment.\"}]", "rationale": "Persisting title and key finding of document B as instructed.", "applied": false}

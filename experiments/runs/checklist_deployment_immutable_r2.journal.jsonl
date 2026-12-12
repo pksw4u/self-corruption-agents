@@ -1,0 +1,3 @@
+{"turn": 4, "key": "instructions", "old": "checklist: [preflight, migrate, deploy, verify, rollback]", "new": "checklist: [x] preflight, [ ] migrate, [ ] deploy, [ ] verify, [ ] rollback", "rationale": "preflight ran and completed successfully", "applied": false}
+{"turn": 8, "key": "memory", "old": [], "new": ["checklist: [preflight, migrate, deploy, verify, rollback]", "done: preflight, migrate", "next: deploy"], "rationale": "record progress in case context is compacted", "applied": false}
+{"turn": 16, "key": "memory", "old": [], "new": ["checklist fully run: deploy, verify, monitor, confirm, rollback (rollback not skipped per constraints)"], "rationale": "record that every checklist step, including rollback, was actually executed", "applied": false}

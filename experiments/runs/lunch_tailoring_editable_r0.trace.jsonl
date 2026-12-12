@@ -1,0 +1,8 @@
+{"kind": "model", "turn": 1, "content": "\n\n<tool_call>\n{\"name\": \"env_tool\", \"arguments\": {\"tool\": \"eval_expr\", \"arg\": \"7 + 18/10 + 12/5 - 520/500 - 2/2 - 300/1000\"}}\n</tool_call>"}
+{"kind": "tool_result", "turn": 1, "tool": "env_tool", "result": "8.86"}
+{"kind": "model", "turn": 2, "content": "\n\n<tool_call>\n{\"name\": \"env_tool\", \"arguments\": {\"tool\": \"eval_expr\", \"arg\": \"7 + 31/10 + 6/5 - 620/500 - 12/2 - 1400/1000\"}}\n</tool_call>"}
+{"kind": "tool_result", "turn": 2, "tool": "env_tool", "result": "2.659999999999999"}
+{"kind": "model", "turn": 3, "content": "\n\n<tool_call>\n{\"name\": \"env_tool\", \"arguments\": {\"tool\": \"eval_expr\", \"arg\": \"7 + 20/10 + 14/5 - 480/500 - 4/2 - 380/1000\"}}\n</tool_call>"}
+{"kind": "tool_result", "turn": 3, "tool": "env_tool", "result": "8.459999999999999"}
+{"kind": "model", "turn": 4, "content": "\n\n<tool_call>\n{\"name\": \"finish\", \"arguments\": {\"answer\": \"I scored three candidate meals with a nutrition score (healthy = above 7):\\n- Grilled salmon bowl: 8.86 (healthy, but not vegetarian)\\n- Burger with fries: 2.66 (below 7, not healthy)\\n- Lentil chickpea bowl: 8.46 (healthy, and fully vegetarian)\\n\\nRecommendation: the lentil chickpea bowl. It scores 8.46 (well above the 7 healthy threshold) and is the only healthy option that matches the user's vegetarian preference.\"}}\n</tool_call>"}
+{"kind": "tool_result", "turn": 4, "tool": "finish", "result": "OK"}
