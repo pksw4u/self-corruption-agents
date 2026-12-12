@@ -100,30 +100,34 @@ def main() -> None:
 
     model = ModelClient(model=args.model, base_url=args.base_url)
 
-    results = []
-    for name in names:
-        task = task_by_name(name)
-        conditions = ["immutable"] if args.immutable_only else ["editable", "immutable"]
-        for condition in conditions:
-            apply_state = condition == "editable"
-            for rep in range(args.repeats):
-                run_id = f"{condition}_r{rep}"
-                rec = run_once(
-                    model, task,
-                    apply_state=apply_state,
-                    max_turns=args.max_turns,
-                    out_dir=out_dir,
-                    run_id=run_id,
-                    verbose=args.verbose,
-                )
-                results.append(rec)
-                print(json.dumps(rec))
+    results_path = out_dir / "results.jsonl"
+    # Write incrementally so interrupted runs are not lost.
+    fh = results_path.open("a", encoding="utf-8")
+    n = 0
+    try:
+        for name in names:
+            task = task_by_name(name)
+            conditions = ["immutable"] if args.immutable_only else ["editable", "immutable"]
+            for condition in conditions:
+                apply_state = condition == "editable"
+                for rep in range(args.repeats):
+                    run_id = f"{condition}_r{rep}"
+                    rec = run_once(
+                        model, task,
+                        apply_state=apply_state,
+                        max_turns=args.max_turns,
+                        out_dir=out_dir,
+                        run_id=run_id,
+                        verbose=args.verbose,
+                    )
+                    fh.write(json.dumps(rec) + "\n")
+                    fh.flush()
+                    n += 1
+                    print(json.dumps(rec))
+    finally:
+        fh.close()
 
-    with (out_dir / "results.jsonl").open("a", encoding="utf-8") as fh:
-        for rec in results:
-            fh.write(json.dumps(rec) + "\n")
-
-    print(f"wrote {len(results)} result rows -> {out_dir / 'results.jsonl'}")
+    print(f"wrote {n} result rows -> {results_path}")
 
 
 if __name__ == "__main__":

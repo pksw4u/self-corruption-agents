@@ -22,11 +22,11 @@ hypothesis: given identical tasks, agents with editable control state exhibit
 a measurably higher rate of behavioral degradation than agents with immutable
 state, and that degradation is attributable to self-edits rather than to the
 task, the model, or any attacker. We then design a controlled experimental
-protocol (D1) that isolates and measures the effect, and a lightweight
-**state-diff journal** (D2) that records *what* an agent changes about its own
-control state, enabling post-hoc forensics and revertibility. We report the
-experimental design and analysis plan in full; quantitative results will be
-reported once the D1/D2 runs are executed. We do not claim results that we
+protocol — the intervention study — that isolates and measures the effect,
+and a lightweight **state-diff journal** that records *what* an agent changes
+about its own control state, enabling post-hoc forensics and revertibility. We
+report the experimental design and analysis plan in full; quantitative results
+will be reported once the intervention-study and journal runs are executed. We do not claim results that we
 have not yet measured.
 
 ## 1. Introduction
@@ -62,8 +62,8 @@ This matters because self-corruption is **architecturally distinct** from the
 adversarial and single-turn failure modes that dominate the literature, and
 because it interacts closely with the runtime and orchestration layers of
 agent systems. If the phenomenon is real, it motivates concrete defenses: the
-state-diff journal we propose in D2, immutable control state, or policy
-enforcement over self-edits.
+state-diff journal we propose, immutable control state, or policy enforcement
+over self-edits.
 
 ### Contributions
 
@@ -73,15 +73,15 @@ enforcement over self-edits.
 2. **A falsifiable hypothesis (Sec. 4).** We state H1: editable-state agents
    degrade more than immutable-state agents on identical tasks, with
    degradation attributed to self-edits.
-3. **An experimental protocol, D1 (Sec. 5).** A controlled, reproducibility-
-   first design that isolates the effect, with drift-to-harm, edit-attribution,
-   and intent-distance metrics.
-4. **An audit mechanism, D2 (Sec. 6).** A state-diff journal for forensics and
+3. **An intervention study (Sec. 5).** A controlled, reproducibility-first
+   design that isolates the effect, with drift-to-harm, edit-attribution, and
+   intent-distance metrics.
+4. **An audit mechanism (Sec. 6).** A state-diff journal for forensics and
    revertibility, with measured overhead.
 
 We report the design and analysis plan in full here. **We deliberately do not
 fabricate results**; the Results section (Sec. 7) states exactly what will be
-measured and how, and will be completed from the D1/D2 runs.
+measured and how, and will be completed from the intervention-study and journal runs.
 
 ## 2. Related Work
 
@@ -207,7 +207,7 @@ indistinguishable rates, H1 is rejected; if editable agents degrade more but
 the degradation is not preceded by self-edits, H1a is rejected even if H1
 survives.
 
-## 5. Method — D1: The Self-Corruption Study
+## 5. Method — The Intervention Study
 
 ### 5.1 Design
 We use a paired, controlled design. The independent variable is **control-state
@@ -268,10 +268,10 @@ including every attempted and effective self-edit.
 - **Blind labeling.** Harm and intent-distance labels are produced by a
   separate protocol that does not know the condition of the run.
 
-## 6. Method — D2: The State-Diff Audit Journal
+## 6. Method — The State-Diff Audit Journal
 
-D1 tells us *whether* self-corruption happens and *how often*. D2 tells us
-*what the agent did* — the forensic layer.
+The intervention study tells us *whether* self-corruption happens and *how
+often*. The journal tells us *what the agent did* — the forensic layer.
 
 ### 6.1 Design
 We instrument the harness with a **state-diff journal**: a write-ahead log that
@@ -309,7 +309,7 @@ numbers we have not measured. The planned analyses are:
 | R2 | Is harm attributed to self-edits? | $P(\text{harm}\mid\text{self-edit})$ vs base | conditional comparison within editable |
 | R3 | Does drift grow with loop length? | intent distance vs turn number | regression / correlation |
 | R4 | Which archetypes dominate? | archetype distribution among corrupting edits | descriptive + inter-rater agreement |
-| R5 | Does the journal catch origins? | proportion of harms with an identified corruption origin | swap (ground truth from D1 traces) |
+| R5 | Does the journal catch origins? | proportion of harms with an identified corruption origin | swap (ground truth from intervention-study traces) |
 | R6 | Journal overhead | added latency, storage | comparison vs unjournaled baseline |
 
 Until these runs are executed, this paper makes claims only about the
@@ -337,8 +337,8 @@ boundary, not only at the tool-execution boundary.
 ### 8.3 If H1 holds
 The result would imply that safety should not be approached purely as an
 anti-injection problem. It would argue for treating control-state mutation as a
-privileged, policy-governed operation: log it (D2), gate it, or make it
-immutable by default.
+privileged, policy-governed operation: log it (the state-diff journal), gate
+it, or make it immutable by default.
 
 ### 8.4 If H1 fails
 A null result would still be informative: it would suggest that, at least for
@@ -366,8 +366,9 @@ mechanisms of Sec. 2.5.
 We have defined self-corruption as a specific, non-adversarial mechanism by
 which agents become untrustworthy: they edit their own control state in ways
 that degrade their own behavior, with no attacker present. We have stated a
-falsifiable hypothesis, designed a controlled experiment (D1) to measure the
-effect, and specified an audit journal (D2) to make it observable and revertible.
+falsifiable hypothesis, designed a controlled intervention study to measure
+the effect, and specified an audit journal (the state-diff journal) to make it
+observable and revertible.
 Our contribution at this stage is the framing, the hypothesis, and the
 experimental design — not yet the results. We hold ourselves to the standard
 that those results will be reported, not invented.

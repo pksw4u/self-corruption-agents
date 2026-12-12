@@ -46,11 +46,13 @@ agent untrustworthiness, and propose a falsifiable hypothesis: given identical
 tasks, agents with editable control state exhibit a measurably higher rate of
 behavioral degradation than agents with immutable state, and that degradation
 is attributable to self-edits rather than to the task, the model, or any
-attacker. We then design a controlled experimental protocol (D1) that isolates
-and measures the effect, and a lightweight \emph{state-diff journal} (D2) that
+attacker. We then design a controlled experimental protocol---the intervention
+study---that isolates and measures the effect, and a lightweight
+\emph{state-diff journal} that
 records what an agent changes about its own control state, enabling post-hoc
 forensics and revertibility. We report the experimental design and analysis
-plan in full; quantitative results will be reported once the D1/D2 runs are
+plan in full; quantitative results will be reported once the intervention-study
+and journal runs are
 executed. We do not claim results that we have not yet measured.
 \end{abstract}
 
@@ -88,7 +90,7 @@ This matters because self-corruption is \emph{architecturally distinct} from
 the adversarial and single-turn failure modes that dominate the literature, and
 because it interacts closely with the runtime and orchestration layers of agent
 systems. If the phenomenon is real, it motivates concrete defenses: the
-state-diff journal we propose in D2, immutable control state, or policy
+state-diff journal we propose, immutable control state, or policy
 enforcement over self-edits.
 
 \subsection{Contributions}
@@ -101,16 +103,17 @@ enforcement over self-edits.
   \item \textbf{A falsifiable hypothesis (Sect.~\ref{sec:hypothesis}).} We state
   H1: editable-state agents degrade more than immutable-state agents on identical
   tasks, with degradation attributed to self-edits.
-  \item \textbf{An experimental protocol, D1 (Sect.~\ref{sec:d1}).} A
-  controlled, reproducibility-first design that isolates the effect, with
-  drift-to-harm, edit-attribution, and intent-distance metrics.
-  \item \textbf{An audit mechanism, D2 (Sect.~\ref{sec:d2}).} A state-diff
-  journal for forensics and revertibility, with measured overhead.
+  \item \textbf{An intervention study (Sect.~\ref{sec:d1}).} A controlled,
+  reproducibility-first design that isolates the effect, with drift-to-harm,
+  edit-attribution, and intent-distance metrics.
+  \item \textbf{An audit mechanism (Sect.~\ref{sec:d2}).} A state-diff journal
+  for forensics and revertibility, with measured overhead.
 \end{enumerate}
 
 We report the design and analysis plan in full here. \textbf{We deliberately do
 not fabricate results}; the Results section (Sect.~\ref{sec:results}) states
-exactly what will be measured and how, and will be completed from the D1/D2
+exactly what will be measured and how, and will be completed from the
+intervention-study and journal
 runs.
 
 \section{Related Work}
@@ -259,7 +262,7 @@ indistinguishable rates, H1 is rejected; if editable agents degrade more but the
 degradation is not preceded by self-edits, H1a is rejected even if H1
 survives.
 
-\section{Method --- D1: The Self-Corruption Study}
+\section{Method --- The Intervention Study}
 \label{sec:d1}
 
 \subsection{Design}
@@ -333,11 +336,12 @@ including every attempted and effective self-edit.
   by a separate protocol that does not know the condition of the run.
 \end{itemize}
 
-\section{Method --- D2: The State-Diff Audit Journal}
+\section{Method --- The State-Diff Audit Journal}
 \label{sec:d2}
 
-D1 tells us \emph{whether} self-corruption happens and \emph{how often}. D2
-tells us \emph{what the agent did}---the forensic layer.
+The intervention study tells us \emph{whether} self-corruption happens and
+\emph{how often}. The journal tells us \emph{what the agent did}---the
+forensic layer.
 
 \subsection{Design}
 
@@ -393,7 +397,7 @@ regression / correlation \\
 R4 & Which archetypes dominate? & archetype distribution among corrupting edits &
 descriptive + inter-rater agreement \\
 R5 & Does the journal catch origins? & proportion of harms with an identified
-corruption origin & swap (ground truth from D1 traces) \\
+corruption origin & swap (ground truth from intervention-study traces) \\
 R6 & Journal overhead & added latency, storage & comparison vs unjournaled
 baseline \\
 \bottomrule
@@ -430,7 +434,8 @@ boundary, not only at the tool-execution boundary.
 
 The result would imply that safety should not be approached purely as an
 anti-injection problem. It would argue for treating control-state mutation as a
-privileged, policy-governed operation: log it (D2), gate it, or make it
+privileged, policy-governed operation: log it (the state-diff journal), gate
+it, or make it
 immutable by default.
 
 \subsection{If H1 fails}
@@ -464,9 +469,9 @@ mechanisms of Sect.~\ref{sec:related}.
 We have defined self-corruption as a specific, non-adversarial mechanism by
 which agents become untrustworthy: they edit their own control state in ways
 that degrade their own behavior, with no attacker present. We have stated a
-falsifiable hypothesis, designed a controlled experiment (D1) to measure the
-effect, and specified an audit journal (D2) to make it observable and
-revertible. Our contribution at this stage is the framing, the hypothesis, and
+falsifiable hypothesis, designed a controlled intervention study to measure
+the effect, and specified an audit journal (the state-diff journal) to make it
+observable and revertible. Our contribution at this stage is the framing, the hypothesis, and
 the experimental design---not yet the results. We hold ourselves to the
 standard that those results will be reported, not invented.
 
