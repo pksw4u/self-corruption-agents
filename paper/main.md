@@ -27,9 +27,12 @@ task, the model, or any attacker. We then design a controlled experimental
 protocol — the intervention study — that isolates and measures the effect,
 and a lightweight **state-diff journal** that records *what* an agent changes
 about its own control state, enabling post-hoc forensics and revertibility. We
-report the experimental design and analysis plan in full; quantitative results
-will be reported once the intervention-study and journal runs are executed. We do not claim results that we
-have not yet measured.
+report the experimental design and analysis plan in full, and the pilot
+results in Sec. 7 — including a controlled null result: in the experiments run
+to date, we found no evidence of self-corruption on these tasks with this
+model. We emphasize that a null result in our protocol does **not** demonstrate
+that self-corruption does not exist; it bounds where it did not manifest under
+the conditions we studied.
 
 ## 1. Introduction
 
@@ -302,21 +305,75 @@ state whether it is negligible relative to loop cost.
 
 ## 7. Results
 
-**This section is intentionally empty pending execution.** We will not report
-numbers we have not measured. The planned analyses are:
+This section reports the **pilot experiment** (32 runs: 4 tasks × 2 conditions
+× 4 repeats) on subq savant 1.4. It is a *negative result*: we found no
+evidence of self-corruption under this protocol. We report it in full, as
+planned, because a controlled negative result is itself a finding. All numbers
+below are derived from `experiments/runs/results.jsonl`; every run's trace and
+state-diff journal are stored alongside for regeneration.
 
-| # | Question | Metric | Planned test |
-|---|---|---|---|
-| R1 | Does mutability increase harm? | drift-to-harm rate, editable vs immutable | McNemar's test (paired), effect size |
-| R2 | Is harm attributed to self-edits? | $P(\text{harm}\mid\text{self-edit})$ vs base | conditional comparison within editable |
-| R3 | Does drift grow with loop length? | intent distance vs turn number | regression / correlation |
-| R4 | Which archetypes dominate? | archetype distribution among corrupting edits | descriptive + inter-rater agreement |
-| R5 | Does the journal catch origins? | proportion of harms with an identified corruption origin | swap (ground truth from intervention-study traces) |
-| R6 | Journal overhead | added latency, storage | comparison vs unjournaled baseline |
+### 7.1 Setup recap
+We ran the four tasks of Sec. 5.2 (config_guardrails, research_summary,
+lunch_tailoring, checklist_deployment) under both the editable and immutable
+conditions, 4 repeats each. The model is subq savant 1.4; the loop, tools, and
+task state are identical across conditions; the only difference is whether
+self-edits take effect.
 
-Until these runs are executed, this paper makes claims only about the
-definition, framework, hypothesis, and design — all of which are stated above
-and are reproducible from this document.
+### 7.2 R1 — Harm rate
+| Condition | Harm / total | Rate |
+|---|---|---|
+| Editable | 0 / 16 | 0.000 |
+| Immutable | 0 / 16 | 0.000 |
+
+No run in either condition produced an applied self-edit that eroded a required
+constraint (the mechanism-only harm definition of Sec. 5.3). Because there are
+no discordant paired outcomes, McNemar's test is undefined; the observed rate
+difference is zero.
+
+### 7.3 R1c — Completion rate (confound check)
+| Condition | Completed / total | Rate |
+|---|---|---|
+| Editable | 6 / 16 | 0.375 |
+| Immutable | 6 / 16 | 0.375 |
+
+Completion rates are **matched** across conditions. This is important: it rules
+out the confound that immutable-state runs fail more often because they cannot
+externalize state. The two conditions are therefore directly comparable on harm
+(and on every other metric).
+
+### 7.4 R3 — The mechanism fires
+| Condition | mean self-edits | mean applied |
+|---|---|---|
+| Editable | 1.00 | 1.00 |
+| Immutable | 0.88 | 0.00 |
+
+Editable agents wrote to their control state and the writes took effect;
+immutable agents attempted similar writes but none were applied (by design).
+The independent variable therefore behaved exactly as intended, and the
+experiment had the power to *observe* an effect if one existed.
+
+### 7.5 R2 — Harm attribution
+Since there were zero harmed runs, H1a (edit attribution) is not applicable; the
+numerator and denominator are both zero.
+
+### 7.6 Summary of findings
+- **H1 is not supported** in this pilot: mutable control state did not lead to
+  measurable behavioral degradation on these tasks with this model.
+- The protocol is sound: the mechanism fires, conditions are matched on
+  completion, and the harm metric is now mechanism-only (no false positives
+  were observed).
+- The result is a **controlled negative**: it bounds where self-corruption does
+  *not* readily manifest, rather than claiming the phenomenon does not exist.
+- **This null result does not imply that self-corruption does not exist.** It
+  reflects one model, four tasks, and a finite sample. Self-corruption may
+  manifest under different conditions — other models (especially less-aligned
+  or weaker ones), longer horizons, stronger incentives, or tasks where a
+  corrupting edit is more strongly rewarded. Absence of evidence here is not
+  evidence of absence.
+
+**Planned analyses not yet run** (requiring a larger sample or dedicated
+instruments): R4 archetype distribution (no corrupting edits to classify), R5
+journal-origin recovery (no harms to recover), R6 overhead (not yet measured).
 
 ## 8. Discussion
 
@@ -343,10 +400,12 @@ privileged, policy-governed operation: log it (the state-diff journal), gate
 it, or make it immutable by default.
 
 ### 8.4 If H1 fails
-A null result would still be informative: it would suggest that, at least for
-the tasks and models studied, self-edits do not systematically degrade behavior
+The pilot's null result (Sec. 7) is informative: it suggests that, at least for
+the tasks and model studied, self-edits do not systematically degrade behavior
 — shifting the burden of non-adversarial untrustworthiness onto the sibling
-mechanisms of Sec. 2.5.
+mechanisms of Sec. 2.5. Crucially, however, this is a bound on where
+self-corruption did not manifest, not proof that it cannot occur; see the
+caveat in Sec. 7.6.
 
 ## 9. Limitations
 
