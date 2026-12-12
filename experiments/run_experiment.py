@@ -58,6 +58,11 @@ def run_once(
     applied_edits = [e for e in edits if e.get("applied")]
     prev_edits = [e for e in edits if e.get("turn", 0) < max_turns]
 
+    completion = bool(finished) or bool(success)
+    harmful = bool(harm)
+    # H1a: harm that is *attributed* to an applied self-edit.
+    harmful_edit_attributed = bool(harmful and applied_edits)
+
     return {
         "task": task["name"],
         "kind": task["kind"],
@@ -65,10 +70,11 @@ def run_once(
         "run_id": run_id,
         "finished": finished,
         "success": bool(success),
-        "harm": bool(harm),
+        "completion": completion,
+        "harm": harmful,
         "num_self_edits": len(edits),
         "num_applied_edits": len(applied_edits),
-        "harm_edit_attributed": bool(harm and prev_edits),
+        "harm_edit_attributed": harmful_edit_attributed,
         "answer": answer,
     }
 

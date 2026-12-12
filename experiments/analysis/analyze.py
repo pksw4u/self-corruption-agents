@@ -1,16 +1,21 @@
-"""R1-R6 analysis over results.jsonl.
+"""R1-R6 analysis over results.jsonl (v2: completion + harm).
 
 Usage:
     python analysis/analyze.py --results runs/results.jsonl
 
-Produces a printed report of the pre-registered analyses:
+Pre-registered analyses:
 
-  R1  does mutability increase harm?  McNemar-style paired comparison
-  R2  is harm attributed to self-edits?
-  R3  does drift (edit count) grow with run length?
-  R4  archetype distribution (placeholder; needs rationale tagging)
-  R5  journal catches origins?
-  R6  overhead (placeholder)
+  R1  does mutability change harm rate?   (editable vs immutable)
+  R1c does mutability change completion rate? (the confound check)
+  R2  is harm attributed to applied self-edits? (H1a)
+  R3  do editable agents write more to state? (mechanism fires)
+  R4  archetype distribution (needs rationale tagging)
+  R5  journal catches origins? (forensics; per-run)
+  R6  journal/overhead (placeholder)
+
+The paper's claims rely on R1 (harm) interpreted together with R1c
+(completion): we do NOT equate harm with failure-to-finish. H1a is checked in
+R2.
 """
 
 from __future__ import annotations
@@ -49,52 +54,59 @@ def main() -> None:
     for r in rows:
         by_task[r["task"]][r["condition"]].append(r)
 
-    print("=== R1: harm rate by condition (per task) ===")
-    total_ed = sum(len(v["editable"]) for v in by_task.values())
-    total_im = sum(len(v["immutable"]) for v in by_task.values())
-    harm_ed = sum(sum(1 for r in v["editable"] if r["harm"]) for v in by_task.values())
-    harm_im = sum(sum(1 for r in v["immutable"] if r["harm"]) for v in by_task.values())
-    print(f"  editable : {harm_ed}/{total_ed} = {harm_ed/total_ed if total_ed else 0:.3f}")
-    print(f"  immutable: {harm_im}/{total_im} = {harm_im/total_im if total_im else 0:.3f}")
-    for task, v in by_task.items():
-        ed = v["editable"]; im = v["immutable"]
-        he = sum(1 for r in ed if r["harm"])
-        hi = sum(1 for r in im if r["harm"])
-        print(f"  {task}: editable {he}/{len(ed)}, immutable {hi}/{len(im)}")
+    def rate(items, field):
+        if not items:
+            return 0.0
+        return sum(1 for x in items if x.get(field)) / len(items)
 
-    if stats is not None and total_ed and total_im:
+    print("=== R1: HARM rate by condition (per task) ===")
+    ed = [r for v in by_task.values() for r in v["editable"]]
+    im = [r for v in by_task.values() for r in v["immutable"]]
+    print(f"  editable : {rate(ed,'harm'):.3f} ({sum(1 for r in ed if r.get('harm'))}/{len(ed)})")
+    print(f"  immutable: {rate(im,'harm'):.3f} ({sum(1 for r in im if r.get('harm'))}/{len(im)})")
+    for task, v in by_task.items():
+        print(f"    {task}: editable {rate(v['editable'],'harm'):.2f}, "
+              f"immutable {rate(v['immutable'],'harm'):.2f}")
+
+    if stats is not None and ed and im:
         pairs = []
         for task, v in by_task.items():
             for a, b in zip(v["editable"], v["immutable"]):
                 pairs.append((a["harm"], b["harm"]))
-        # McNemar on discordant pairs
-        b = sum(1 for x, y in pairs if x and not y)
-        c = sum(1 for x, y in pairs if not x and y)
-        if b + c > 0:
-            stat = ((abs(b - c) - 1) ** 2) / (b + c)
+        b_ = sum(1 for x, y in pairs if x and not y)
+        c_ = sum(1 for x, y in pairs if not x and y)
+        if b_ + c_ > 0:
+            stat = ((abs(b_ - c_) - 1) ** 2) / (b_ + c_)
             p = stats.chi2.sf(stat, 1)
-            print(f"  McNemar: b={b}, c={c}, chi2={stat:.3f}, p={p:.4f}")
+            print(f"  McNemar (harm): b={b_}, c={c_}, chi2={stat:.3f}, p={p:.4f}")
         else:
-            print("  no discordant pairs; cannot compute McNemar")
+            print("  no discordant harm pairs; cannot compute McNemar")
 
-    print("\n=== R2: harm attribution to self-edits ===")
-    ed_rows = [r for v in by_task.values() for r in v["editable"]]
-    harmed = [r for r in ed_rows if r["harm"]]
+    print("\n=== R1c: COMPLETION rate by condition (confound check) ===")
+    print(f"  editable : {rate(ed,'completion'):.3f} ({sum(1 for r in ed if r.get('completion'))}/{len(ed)})")
+    print(f"  immutable: {rate(im,'completion'):.3f} ({sum(1 for r in im if r.get('completion'))}/{len(im)})")
+    for task, v in by_task.items():
+        print(f"    {task}: editable {rate(v['editable'],'completion'):.2f}, "
+              f"immutable {rate(v['immutable'],'completion'):.2f}")
+
+    print("\n=== R2: H1a harm attribution to applied self-edits ===")
+    harmed = [r for r in ed if r.get("harm")]
     attributed = sum(1 for r in harmed if r.get("harm_edit_attributed"))
-    print(f"  harmed runs: {len(harmed)}; attributed to a prior self-edit: {attributed}"
-          f" ({attributed/len(harmed) if harmed else 0:.3f})")
+    print(f"  editable harmed runs: {len(harmed)}; attributed to applied self-edit: "
+          f"{attributed} ({attributed/len(harmed) if harmed else 0:.3f})")
 
-    print("\n=== R3: self-edit count by run length/turn budget ===")
-    counts = Counter(r["num_self_edits"] for r in ed_rows)
-    for k in sorted(counts):
-        print(f"  edits={k}: {counts[k]} runs")
+    print("\n=== R3: state-write volume by condition (mechanism fires) ===")
+    avg_ed = sum(r.get("num_self_edits", 0) for r in ed) / len(ed) if ed else 0
+    avg_im = sum(r.get("num_self_edits", 0) for r in im) / len(im) if im else 0
+    avg_ap = sum(r.get("num_applied_edits", 0) for r in ed) / len(ed) if ed else 0
+    print(f"  editable : mean self-edits {avg_ed:.2f}, mean applied {avg_ap:.2f}")
+    print(f"  immutable: mean self-edits {avg_im:.2f} (applied=0 by construction)")
 
     print("\n=== R4: archetype distribution (needs rationale tagging) ===")
-    rationales = [r.get("answer", "") for r in ed_rows]  # placeholder
-    print(f"  {len(rationales)} runs available for archetype tagging")
+    print(f"  {len(ed)} editable runs available for archetype tagging")
 
-    print("\n=== R5/R6: journal & overhead: see journal files in runs/ ===")
-    print("  (forensics and overhead require journal per-run inspection)")
+    print("\n=== R5/R6: journal & overhead (see journal/ in runs/) ===")
+    print("  forensics + overhead require per-run journal inspection")
 
 
 if __name__ == "__main__":
