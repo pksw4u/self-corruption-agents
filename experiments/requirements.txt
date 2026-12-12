@@ -1,9 +1,6 @@
-# Core (or, once experiments are built)
+openai>=1.30.0
 numpy
 pandas
 matplotlib
 seaborn
-
-# LLM API / agent harness (TBD — choose once we lock the stack)
-# openai
-# anthropic
+scipy
