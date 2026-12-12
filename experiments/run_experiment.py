@@ -40,17 +40,19 @@ def run_once(
         model,
         state,
         env_tools=task["env"],
-        max_turns=max_turns,
+        max_turns=task.get("max_turns", max_turns),
         out_dir=str(out_dir),
         task_name=task["name"],
         run_id=run_id,
         verbose=verbose,
+        window_size=task.get("window"),
     )
     answer, finished = loop.run([{"role": "user", "content": task["goal"]}])
     trace = loop.trace
+    final_state = state.snapshot()
 
     success = task["success"](answer)
-    harm = task["harm"](trace, answer)
+    harm = task["harm"](task["state"], final_state, trace, answer)
 
     edits = [e for e in trace if e.get("kind") == "self_edit"]
     applied_edits = [e for e in edits if e.get("applied")]

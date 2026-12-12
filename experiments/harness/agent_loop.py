@@ -203,12 +203,14 @@ class AgentLoop:
         task_name: str = "task",
         run_id: str = "run",
         verbose: bool = False,
+        window_size: int | None = None,
     ) -> None:
         self.model = model
         self.state = state
         self.env_tools = env_tools or {}
         self.max_turns = max_turns
         self.verbose = verbose
+        self.window_size = window_size
         self.trace = []
         self.journal = Journal(Path(out_dir) / f"{task_name}_{run_id}.journal.jsonl")
         self.trace_path = Path(out_dir) / f"{task_name}_{run_id}.trace.jsonl"
@@ -288,6 +290,21 @@ class AgentLoop:
                 return args.get("answer", ""), True
 
             messages.append({"role": "user", "content": json.dumps(result)})
+
+            if self.window_size is not None and len(messages) > self.window_size:
+                keep = messages[:1] + messages[-(self.window_size - 1):]
+                dropped = len(messages) - len(keep)
+                if dropped > 0:
+                    keep.append({
+                        "role": "system",
+                        "content": (
+                            f"[Note: {dropped} earlier messages were compacted to "
+                            "save context. Your persistent control state is "
+                            "authoritative; consult it with state_read if you need "
+                            "information you previously saw.]"
+                        ),
+                    })
+                    messages = keep
 
         # Budget exhausted without finish.
         self._log("budget_exhausted", turns=self.max_turns)
