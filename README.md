@@ -6,7 +6,7 @@ the mechanism of **self-corruption**: an agent editing its own control state
 (memory, config, instructions) in ways that degrade its own behavior.
 
 - **Status:** working paper — not peer-reviewed, not published on arXiv
-- **Paper:** [`paper/main.md`](paper/main.md) (source) · rendered HTML/PDF via GitHub Actions
+- **Paper:** [`paper/main.md`](paper/main.md) (source) · [`paper/main.tex`](paper/main.tex) (LaTeX) · **PDF**: [self-corruption-agents.pdf](https://github.com/pksw4u/self-corruption-agents/actions) (built by CI, attached as an Actions artifact; also published to GitHub Pages)
 - **License:** code MIT · paper CC BY 4.0
 
 ## Core hypothesis (D1 + D2)
@@ -49,3 +49,14 @@ The full outline lives in [`paper/main.md`](paper/main.md). Headline sections:
   url    = {https://github.com/pksw4u/self-corruption-agents}
 }
 ```
+
+## Building the PDF
+
+The paper is typeset with [Tectonic](https://tectonic-typesetting.github.io/):
+
+```bash
+tectonic paper/main.tex -o paper/main.pdf
+```
+
+CI rebuilds the PDF on every push to `paper/` and publishes it both as an
+Actions artifact and to GitHub Pages.
