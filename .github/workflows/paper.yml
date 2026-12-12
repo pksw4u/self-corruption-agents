@@ -29,7 +29,7 @@ jobs:
           tectonic --version
 
       - name: Compile paper (LaTeX via tectonic)
-        run: tectonic paper/main.tex -o paper/main.pdf
+        run: tectonic paper/main.tex
 
       - name: Assemble Pages site
         run: |
