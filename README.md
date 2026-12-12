@@ -43,7 +43,7 @@ The full outline lives in [`paper/main.md`](paper/main.md). Headline sections:
 ```bibtex
 @misc{selfcorruption-agents,
   title  = {Self-Corruption: How Agents Become Untrustworthy Through Their Own State Edits},
-  author = {pksw4u},
+  author = {Pramod Sahu},
   year   = {2026},
   note   = {Working paper — not peer-reviewed},
   url    = {https://github.com/pksw4u/self-corruption-agents}

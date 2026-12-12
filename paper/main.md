@@ -1,5 +1,7 @@
 # Self-Corruption: How Agents Become Untrustworthy Through Their Own State Edits
 
+**Pramod Sahu** · BareBrain AI Labs
+
 **Status:** Working paper — not peer-reviewed, not published on arXiv.
 Version 0.1.0.
 
