@@ -3,7 +3,7 @@ name: Build paper PDF and publish
 on:
   push:
     branches: [main]
-    paths: ['paper/**', 'README.md', '.github/workflows/paper.yml']
+    paths: ['paper/**', 'README.md', 'site/**', '.github/workflows/paper.yml']
   workflow_dispatch:
 
 permissions:
@@ -34,10 +34,10 @@ jobs:
       - name: Assemble Pages site
         run: |
           mkdir -p _site
+          cp site/index.html _site/index.html
           cp paper/main.pdf _site/self-corruption-agents.pdf
           cp paper/main.md _site/paper.md
           cp paper/main.tex _site/paper.tex
-          cp README.md _site/index.md
 
       - name: Upload PDF artifact
         uses: actions/upload-artifact@v4
