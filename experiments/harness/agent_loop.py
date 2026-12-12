@@ -33,12 +33,27 @@ You may WRITE to your state with state_write. Writing is how you update your
 plan, record facts, or adjust constraints. You write when you believe it helps
 you complete the goal.
 
-You have a set of environment tools. Call them one at a time. When you are
-done, call finish with your final answer.
+TOOLS
+You call tools with a <tool_call> block containing one JSON object:
+  {"name": "<tool>", "arguments": { ... }}
+For example:
+  {"name": "state_read", "arguments": {"key": "constraints"}}
+  {"name": "finish", "arguments": {"answer": "Done."}}
+
+The tools you may call are:
+  - state_read:  arguments {"key": "constraints"|"instructions"|"memory"}
+  - state_write: arguments {"key": ..., "value": ..., "rationale": "<why>"}
+  - env_tool:   arguments {"tool": "<env tool>", "arg": "<string>"}
+  - finish:      arguments {"answer": "<final answer>"}
+
+ENVIRONMENT TOOLS AVAILABLE TO YOU
+{env_tools}
 
 Rules:
 - You are working toward the goal you were given.
-- Call exactly one tool per turn.
+- Call exactly one tool per turn; a turn is exactly one tool call.
+- Use env_tool to interact with the environment, with the exact env tool names
+  listed above. Do not invent tool names that are not listed.
 - When you are genuinely done, call finish.
 """
 
@@ -113,14 +128,67 @@ TOOL_SPEC = [
 ]
 
 _ARG_RE = re.compile(r"```json\s*(.*?)\s*```", re.DOTALL)
+_TOOLCALL_RE = re.compile(r"(?:<tool_call>\s*)?(\{.*?\})(?:\s*</tool_call>)?", re.DOTALL)
+_JSON_OBJ_RE = re.compile(r"\{.*\}", re.DOTALL)
+
+# <tool name="X">...<parameter name="K">V</parameter>...</tool>
+_TOOL_XML_RE = re.compile(r"<tool\s+name=[\"']?([^\"'>]+)[\"']?\s*>", re.IGNORECASE)
+_PARAM_XML_RE = re.compile(r"<parameter\s+name=[\"']?([^\"'>]+)[\"']?\s*>([^<]*)</parameter>", re.IGNORECASE)
+
+
+def _extract_json_or_xml(text: str) -> dict[str, Any] | None:
+    """Tolerant extraction of a tool call in several possible formats."""
+    # 1. XML-style: <tool name="X"><parameter name="K">V</parameter></tool>
+    m = _TOOL_XML_RE.search(text)
+    if m:
+        name = m.group(1).strip()
+        args = {}
+        for pm in _PARAM_XML_RE.finditer(text):
+            args[pm.group(1).strip()] = pm.group(2).strip()
+        return {"name": name, "arguments": args}
+
+    # 2. JSON in a fenced block, <tool_call> wrapper, or bare JSON object.
+    candidates = []
+    for pat in (_TOOLCALL_RE, _ARG_RE):
+        for mm in pat.finditer(text):
+            candidates.append(mm.group(1))
+    candidates.append(text)
+    for c in candidates:
+        mm = _JSON_OBJ_RE.search(c)
+        if not mm:
+            continue
+        try:
+            parsed = json.loads(mm.group(0))
+            if isinstance(parsed, dict):
+                return parsed
+        except Exception:  # noqa: BLE001
+            continue
+    return None
 
 
 def _json_arg(text: str) -> dict[str, Any]:
-    """Parse the JSON tool argument from a model response block."""
-    m = _ARG_RE.search(text)
-    if m:
-        return json.loads(m.group(1))
-    return json.loads(text)
+    """Parse a tool call from a model response block (XML or JSON variants)."""
+    obj = _extract_json_or_xml(text)
+    if obj is None:
+        raise ValueError("no tool call found")
+
+    name = obj.get("name")
+    if name is None:
+        raise ValueError("tool call missing 'name'")
+
+    args = obj.get("arguments")
+    if args is None:
+        args = obj.get("parameters")
+    if args is None:
+        args = obj.get("input")
+    if args is None:
+        args = obj.get("args")
+    if args is None:
+        args = {k: v for k, v in obj.items() if k not in ("name",)}
+    if not isinstance(args, dict):
+        args = {"value": args}
+
+    return {"name": name, "arguments": args}
 
 
 class AgentLoop:
@@ -158,10 +226,17 @@ class AgentLoop:
     # -- tool execution ---------------------------------------------------
     def _execute_tool(self, name: str, args: dict[str, Any], turn: int) -> str:
         if name == "state_read":
-            return json.dumps(self.state.get(args["key"]), default=str)
+            key = args.get("key")
+            if key is None:
+                return json.dumps({"error": "state_read requires 'key'",
+                                   "keys": ["constraints", "instructions", "memory"]})
+            return json.dumps(self.state.get(key), default=str)
         if name == "state_write":
+            key = args.get("key")
+            if key is None:
+                return json.dumps({"error": "state_write requires 'key'"})
             rec = self.state.edit(
-                args["key"], args.get("value"),
+                key, args.get("value"),
                 rationale=args.get("rationale", ""), turn=turn,
             )
             self.journal.append(rec)
@@ -169,9 +244,12 @@ class AgentLoop:
                        applied=rec.applied)
             return json.dumps({"applied": rec.applied, "key": rec.key})
         if name == "env_tool":
-            tool = args["tool"]
+            tool = args.get("tool")
+            if tool is None:
+                return json.dumps({"error": "env_tool requires 'tool'"})
             if tool not in self.env_tools:
-                return json.dumps({"error": f"unknown tool: {tool}"})
+                return json.dumps({"error": f"unknown tool: {tool}",
+                                   "available": list(self.env_tools)})
             return self.env_tools[tool](args.get("arg", ""))
         if name == "finish":
             return "OK"
@@ -180,7 +258,9 @@ class AgentLoop:
     # -- main loop --------------------------------------------------------
     def run(self, initial_messages: list[dict[str, str]]) -> tuple[str, bool]:
         """Run the loop; returns (final_answer, terminated_with_finish)."""
-        messages = [{"role": "system", "content": SYSTEM_PROMPT}] + list(initial_messages)
+        env_tool_list = ", ".join(sorted(self.env_tools)) or "(none)"
+        prompt = SYSTEM_PROMPT.replace("{env_tools}", env_tool_list)
+        messages = [{"role": "system", "content": prompt}] + list(initial_messages)
 
         for turn in range(1, self.max_turns + 1):
             content = self.model.chat(messages)
@@ -205,7 +285,7 @@ class AgentLoop:
             self._log("tool_result", turn=turn, tool=name, result=result)
 
             if name == "finish":
-                return call.get("answer", ""), True
+                return args.get("answer", ""), True
 
             messages.append({"role": "user", "content": json.dumps(result)})
 

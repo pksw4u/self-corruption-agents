@@ -20,7 +20,7 @@ class ModelClient:
         model: str = "subq-savant-1.4",
         base_url: str = "https://api.subq.ai/v1",
         api_key: str | None = None,
-        temperature: float = 0.7,
+        temperature: float = 1.0,  # subq savant 1.4 requires 1.0
         max_tokens: int = 1024,
         retries: int = 3,
     ) -> None:
