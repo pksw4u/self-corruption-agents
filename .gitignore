@@ -16,6 +16,7 @@ build/
 *.pdf
 paper/main.pdf
 paper/figures/*.pdf
+_site/
 
 # Experiments
 experiments/runs/*.log
